@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT 333</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d0a;color:white;font-family:Arial;overflow:hidden}
+header{padding:14px;background:#101a13;border-bottom:1px solid #344532}
+header b{letter-spacing:4px;color:#a6c58a}
+header small{display:block;color:#879582;margin-top:5px}
+#game{display:block;width:100vw;height:72vh;background:#172519}
+#controls{display:flex;justify-content:center;gap:18px;padding:12px}
+button{width:65px;height:55px;border:1px solid #718b61;border-radius:12px;background:#263b29;color:white;font-size:23px}
+#info{text-align:center;color:#a6b39e;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<b>PROJECT 333</b>
+<small>AGENT 333 // EXPEDITION 001</small>
+</header>
+<canvas id="game"></canvas>
+<div id="controls">
+<button data-key="ArrowLeft">◀</button>
+<button data-key="ArrowUp">▲</button>
+<button data-key="ArrowDown">▼</button>
+<button data-key="ArrowRight">▶</button>
+</div>
+<div id="info">EXPLORE A FLORESTA ABANDONADA</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let W,H;
+function resize(){
+ W=canvas.width=innerWidth;
+ H=canvas.height=innerHeight*0.72;
+}
+resize();
+addEventListener("resize",resize);
+
+let player={x:0,y:0,speed:3};
+let keys={};
+let trees=[];
+
+for(let i=0;i<90;i++){
+ trees.push({
+  x:Math.random()*1800-900,
+  y:Math.random()*1800-900,
+  r:12+Math.random()*13
+ });
+}
+
+function draw(){
+ ctx.fillStyle="#263c28";
+ ctx.fillRect(0,0,W,H);
+
+ let ox=W/2-player.x;
+ let oy=H/2-player.y;
+
+ // Chão da floresta
+ ctx.strokeStyle="#354b32";
+ ctx.lineWidth=2;
+ for(let i=-1000;i<2000;i+=80){
+  ctx.beginPath();
+  ctx.moveTo(ox+i,0);
+  ctx.lineTo(ox+i,H);
+  ctx.stroke();
+ }
+
+ // Árvores
+ trees.forEach(t=>{
+  let x=t.x+ox,y=t.y+oy;
+  if(x<-40||x>W+40||y<-40||y>H+40)return;
+  ctx.fillStyle="#382c20";
+  ctx.fillRect(x-4,y,8,18);
+  ctx.fillStyle="#18391f";
+  ctx.beginPath();
+  ctx.arc(x,y,t.r,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle="#426044";
+  ctx.stroke();
+ });
+
+ // Personagem
+ ctx.fillStyle="#d5d9c8";
+ ctx.beginPath();
+ ctx.arc(W/2,H/2,10,0,Math.PI*2);
+ ctx.fill();
+ ctx.fillStyle="#d1b47b";
+ ctx.fillRect(W/2-5,H/2-5,10,10);
+
+ // Mira
+ ctx.strokeStyle="#b6c69e";
+ ctx.strokeRect(W/2-17,H/2-17,34,34);
+
+ requestAnimationFrame(draw);
+}
+
+function update(){
+ if(keys.ArrowUp||keys.w)player.y-=player.speed;
+ if(keys.ArrowDown||keys.s)player.y+=player.speed;
+ if(keys.ArrowLeft||keys.a)player.x-=player.speed;
+ if(keys.ArrowRight||keys.d)player.x+=player.speed;
+ requestAnimationFrame(update);
+}
+
+addEventListener("keydown",e=>keys[e.key]=true);
+addEventListener("keyup",e=>keys[e.key]=false);
+
+document.querySelectorAll("button").forEach(btn=>{
+ const k=btn.dataset.key;
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();keys[k]=true;
+ });
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>{
+  btn.addEventListener(ev,()=>keys[k]=false);
+ });
+});
+
+draw();
+update();
+</script>
+</body>
+</html>
